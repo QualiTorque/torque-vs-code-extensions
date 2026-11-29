@@ -2338,7 +2338,7 @@
             "description": "One resource requirement. Exactly one of 'selector' (abstract) or 'reference' (concrete) must be set. The assigned resources are exposed to grains as {{ .resources.<name> }}."
         },
         "ResourceSelectorBaseObject": {
-            "$comment": "Shared selection criteria for resource selectors, inherited via allOf by referencing objects. Deliberately does not set 'additionalProperties', so that it stays open for the inheritors to extend.",
+            "$comment": "Shared selection criteria and grouping for resource selectors, inherited via allOf by referencing objects. Deliberately does not set 'additionalProperties', so that it stays open for the inheritors to extend.",
             "type": "object",
             "properties": {
                 "type": {
@@ -2395,7 +2395,16 @@
                     "items": {
                         "$ref": "#/definitions/ResourceSelectorAnyOfItemObject"
                     },
-                    "description": "Alternative criteria sets, OR-ed with each other: a resource matches the selector when it matches the criteria given at this level and at least one of the alternatives. Each alternative takes the same criteria as the selector itself, except 'any-of' (no nesting). 'type', 'provider-type', 'provider-name' and 'any-provider-type' go either at this level or inside the alternatives, not both; 'attributes' may appear at both levels as long as the names do not repeat."
+                    "description": "Alternative criteria sets, OR-ed with each other: a resource matches the selector when it matches the criteria given at this level and at least one of the alternatives. Each alternative takes the same criteria as the selector itself, except 'any-of' (no nesting) and 'group-by' (applies to the selector as a whole). 'type', 'provider-type', 'provider-name' and 'any-provider-type' go either at this level or inside the alternatives, not both; 'attributes' may appear at both levels as long as the names do not repeat."
+                },
+                "group-by": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                    },
+                    "description": "Attribute names whose values must be shared by all selected resources."
                 }
             },
             "anyOf": [
@@ -2568,6 +2577,9 @@
                 "any-of": {
                     "description": "Alternative criteria sets, OR-ed with each other."
                 },
+                "group-by": {
+                    "description": "Attribute names whose values must be shared by all reserved resources."
+                },
                 "quantity": {
                     "type": [
                         "integer",
@@ -2605,6 +2617,9 @@
                 },
                 "any-of": {
                     "description": "Alternative criteria sets, OR-ed with each other."
+                },
+                "group-by": {
+                    "description": "Attribute names whose values must be shared by all chosen resources."
                 },
                 "reservable-only": {
                     "type": "boolean",
